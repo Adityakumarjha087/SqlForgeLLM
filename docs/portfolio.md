@@ -15,4 +15,4 @@ every other number below is already real.
 
 > Shipped the model behind a FastAPI service (vLLM/GGUF backends, per-IP rate
 > limiting, [p50] ms p50 latency) with a Next.js frontend and Docker Compose deploy;
-> 74 offline unit tests cover the executor, metrics, rewards and API.
+> 85 offline unit tests cover the executor, metrics, rewards and API.

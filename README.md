@@ -98,7 +98,7 @@ training/       sft.py, grpo.py, rewards.py (unit-tested reward components)
 scripts/        download, build_dataset, run_eval, analyze_errors, inspect_outputs,
                 merge_adapter, benchmark_latency
 notebooks/      thin Colab wrappers (01 baseline, 02 SFT, 03 GRPO)
-tests/          74 offline tests with tiny fixtures
+tests/          85 offline tests with tiny fixtures
 docs/           decisions.md · results.md · failures.md · grpo-explained.md · assets/
 web/            Next.js + TypeScript frontend
 ```
