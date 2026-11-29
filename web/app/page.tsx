@@ -463,7 +463,12 @@ export default function Home() {
                     {showThroughput && result.tokens_per_second ? (
                       <span className="chip">{result.tokens_per_second.toFixed(1)} tok/s</span>
                     ) : null}
-                    <button className="btn-ghost" onClick={copySql}>
+                    <button
+                      type="button"
+                      className="btn-ghost"
+                      aria-label={copied ? "Copied" : copyFailed ? "Copy failed" : "Copy SQL"}
+                      onClick={copySql}
+                    >
                       {copied ? "Copied" : copyFailed ? "Copy failed" : "Copy"}
                     </button>
                   </div>
@@ -485,6 +490,7 @@ export default function Home() {
                           type="button"
                           className="btn-ghost"
                           title="Download these rows as CSV"
+                          aria-label="Download result as CSV"
                           onClick={() =>
                             downloadCsv(`${result.dbId}-result.csv`, result.columns, result.rows)
                           }
