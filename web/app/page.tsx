@@ -76,6 +76,7 @@ export default function Home() {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
+  const [cancelled, setCancelled] = useState(false);
   const [shortcut, setShortcut] = useState("Ctrl ↵");
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   // The mock backend returns a canned query, so its tok/s figure says nothing about a real model.
@@ -157,6 +158,7 @@ export default function Home() {
 
   const questionRef = useRef<HTMLTextAreaElement>(null);
   const resultRef = useRef<HTMLElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   // On a phone the result lands below the fold (question, examples and recent list come first).
   // "nearest" is a no-op when it is already visible, so wide layouts do not jump.
@@ -167,7 +169,9 @@ export default function Home() {
   }, [result]);
   const announcement = loading
     ? "Generating SQL…"
-    : copied
+    : cancelled
+      ? "Request cancelled."
+      : copied
       ? "SQL copied to clipboard."
       : copyFailed
         ? "Could not copy. Select the SQL and copy it by hand."
@@ -189,9 +193,13 @@ export default function Home() {
     setResult(null);
     setCopied(false);
     setCopyFailed(false);
+    setCancelled(false);
+    const controller = new AbortController();
+    abortRef.current = controller;
     try {
       const response = await fetch(`${API}/query`, {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question: question.trim(), db_id: dbId }),
       });
@@ -206,8 +214,11 @@ export default function Home() {
       setResult({ ...((await response.json()) as QueryResult), dbId });
       setHistory((h) => addToHistory(h, { dbId, question: question.trim() }));
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      // A user-initiated cancel is not an error worth a red banner.
+      if (e instanceof DOMException && e.name === "AbortError") setCancelled(true);
+      else setError(e instanceof Error ? e.message : String(e));
     } finally {
+      abortRef.current = null;
       setLoading(false);
     }
   }, [question, tooLong, dbId, loading]);
@@ -345,6 +356,11 @@ export default function Home() {
                   }}
                 >
                   Clear
+                </button>
+              )}
+              {loading && (
+                <button type="button" className="btn-ghost cancel-ask" onClick={() => abortRef.current?.abort()}>
+                  Cancel
                 </button>
               )}
               <button

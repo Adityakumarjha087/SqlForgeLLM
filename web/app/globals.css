@@ -806,3 +806,7 @@ td.null {
   font-size: inherit;
   font-weight: 600;
 }
+
+.cancel-ask {
+  padding: 8px 12px;
+}
