@@ -5,6 +5,7 @@ import { SchemaBrowser } from "@/components/schema-browser";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { apiErrorMessage } from "@/lib/api-error";
 import { downloadCsv } from "@/lib/csv";
+import { loadDraft, saveDraft } from "@/lib/draft";
 import { exampleQuestions } from "@/lib/examples";
 import { highlightSql } from "@/lib/highlight";
 import { addToHistory, loadHistory, saveHistory, type HistoryEntry } from "@/lib/history";
@@ -127,6 +128,7 @@ export default function Home() {
   useEffect(() => {
     if (/Mac|iPhone|iPad/.test(navigator.userAgent)) setShortcut("⌘ ↵");
     setHistory(loadHistory());
+    setQuestion(loadDraft());
     loadDatabases();
     loadHealth();
   }, [loadDatabases, loadHealth]);
@@ -312,7 +314,10 @@ export default function Home() {
               placeholder="e.g. How many singers are there, by country?"
               aria-invalid={tooLong}
               aria-describedby="question-count"
-              onChange={(e) => setQuestion(e.target.value)}
+              onChange={(e) => {
+                setQuestion(e.target.value);
+                saveDraft(e.target.value);
+              }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) ask();
                 else if (e.key === "Escape") abortRef.current?.abort();
@@ -328,6 +333,7 @@ export default function Home() {
                     className="example-chip"
                     onClick={() => {
                       setQuestion(example);
+                      saveDraft(example);
                       questionRef.current?.focus();
                     }}
                   >
@@ -358,6 +364,7 @@ export default function Home() {
                   className="link-button clear-question"
                   onClick={() => {
                     setQuestion("");
+                    saveDraft("");
                     questionRef.current?.focus();
                   }}
                 >
@@ -424,6 +431,7 @@ export default function Home() {
                             saveDatabase(entry.dbId);
                           }
                           setQuestion(entry.question);
+                          saveDraft(entry.question);
                           questionRef.current?.focus();
                         }}
                       >
