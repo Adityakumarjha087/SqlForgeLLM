@@ -315,6 +315,7 @@ export default function Home() {
               onChange={(e) => setQuestion(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) ask();
+                else if (e.key === "Escape") abortRef.current?.abort();
               }}
             />
             {examples.length > 0 && (
@@ -337,7 +338,12 @@ export default function Home() {
             )}
             <div className="ask-row">
               <span className="hint kbd-hint">
-                <kbd>{shortcut}</kbd> to run
+                <kbd>{shortcut}</kbd> to run{loading && (
+                  <>
+                    {" · "}
+                    <kbd>Esc</kbd> to cancel
+                  </>
+                )}
               </span>
               <span
                 id="question-count"
