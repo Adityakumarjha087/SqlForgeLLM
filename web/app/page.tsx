@@ -516,7 +516,10 @@ export default function Home() {
                   )}
                 </div>
                 {result.execution_error ? (
-                  <p className="error">{result.execution_error}</p>
+                  <p className="error exec-error">
+                    <strong>The generated SQL failed to run.</strong>
+                    <code>{result.execution_error}</code>
+                  </p>
                 ) : result.rows.length === 0 ? (
                   <p className="hint">Query ran fine but returned no rows.</p>
                 ) : (
