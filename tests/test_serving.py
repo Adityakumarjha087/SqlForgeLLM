@@ -88,6 +88,20 @@ def test_question_length_capped(client):
     assert response.status_code == 422
 
 
+def test_question_cap_boundary_counts_characters(client):
+    cap = client.get("/health").json()["max_question_chars"]
+    url = "/generate-sql"
+    assert client.post(url, json={"question": "x" * cap, "db_id": "concert_db"}).status_code == 200
+    # Emoji are one character each (the web UI counts the same way), not several bytes.
+    assert (
+        client.post(url, json={"question": "é😀" * (cap // 2), "db_id": "concert_db"}).status_code
+        == 200
+    )
+    over = client.post(url, json={"question": "x" * (cap + 1), "db_id": "concert_db"})
+    assert over.status_code == 422
+    assert str(cap) in over.json()["detail"]
+
+
 def test_rate_limit_kicks_in(client):
     payload = {"question": "How many concerts?", "db_id": "concert_db"}
     codes = [client.post("/generate-sql", json=payload).status_code for _ in range(8)]
