@@ -458,8 +458,9 @@ export default function Home() {
           {!loading && !result && !error && (
             <section className="panel empty-state">
               <p>
-                Pick a database, browse its tables, and ask a question. The generated query and its
-                rows show up here.
+                {cancelled
+                  ? "Request cancelled. Edit the question and run it again when you are ready."
+                  : "Pick a database, browse its tables, and ask a question. The generated query and its rows show up here."}
               </p>
             </section>
           )}
