@@ -111,6 +111,7 @@ export function SchemaBrowser({ schema }: { schema: string }) {
             type="search"
             className="schema-filter"
             placeholder="Filter tables or columns"
+            aria-label="Filter tables or columns"
             value={filter}
             onChange={(e) => updateFilter(e.target.value)}
           />
