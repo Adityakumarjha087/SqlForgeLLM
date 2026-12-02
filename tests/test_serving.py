@@ -45,6 +45,19 @@ def test_schema_unknown_db_404(client):
     assert "nope" in response.json()["detail"]
 
 
+@pytest.mark.parametrize("db_id", ["bad-name", "a.b", "a%20b", "concert_db.sqlite"])
+def test_schema_rejects_malformed_db_id(client, db_id):
+    # Names with punctuation never reach the filesystem lookup.
+    response = client.get(f"/schema/{db_id}")
+    assert response.status_code == 404
+
+
+def test_query_unknown_db_404(client):
+    response = client.post("/query", json={"question": "How many?", "db_id": "nope"})
+    assert response.status_code == 404
+    assert "nope" in response.json()["detail"]
+
+
 @pytest.mark.parametrize("question", ["", "   ", "\n\t "])
 def test_blank_question_rejected(client, question):
     response = client.post("/query", json={"question": question, "db_id": "concert_db"})
