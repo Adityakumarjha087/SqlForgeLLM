@@ -27,8 +27,8 @@ interface QueryResult {
   execution_error: string | null;
 }
 
-// The database a result came from: the picker may have moved on since.
-type ShownResult = QueryResult & { dbId: string };
+// The database and question a result came from: the picker and the text box may have moved on since.
+type ShownResult = QueryResult & { dbId: string; question: string };
 
 type ApiStatus = { state: "checking" } | { state: "online"; backend: string } | { state: "offline" };
 
@@ -213,7 +213,7 @@ export default function Home() {
         }
         throw new Error(apiErrorMessage(body, response.status));
       }
-      setResult({ ...((await response.json()) as QueryResult), dbId });
+      setResult({ ...((await response.json()) as QueryResult), dbId, question: question.trim() });
       setHistory((h) => addToHistory(h, { dbId, question: question.trim() }));
     } catch (e) {
       // A user-initiated cancel is not an error worth a red banner.
@@ -488,6 +488,9 @@ export default function Home() {
                     </button>
                   </div>
                 </div>
+                <p className="asked">
+                  <span className="asked-label">Asked</span> {result.question}
+                </p>
                 <pre className="sql-block">{highlightSql(result.sql)}</pre>
               </section>
 

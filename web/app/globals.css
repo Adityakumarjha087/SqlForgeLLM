@@ -677,6 +677,21 @@ kbd {
 }
 
 /* SQL */
+.asked {
+  margin: 0 0 10px;
+  font-size: 0.88rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.asked-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-right: 6px;
+}
+
 .sql-block {
   margin: 0;
   background: var(--code-bg);
