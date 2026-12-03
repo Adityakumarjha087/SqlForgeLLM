@@ -51,8 +51,11 @@ class GenerateRequest(BaseModel):
     @field_validator("question")
     @classmethod
     def question_not_blank(cls, value: str) -> str:
-        # Whitespace alone would reach the model as an empty prompt.
-        if not value.strip():
+        # Whitespace alone would reach the model as an empty prompt. Surrounding
+        # whitespace is dropped so the length cap counts what the model sees,
+        # matching the web UI, which trims before it counts.
+        value = value.strip()
+        if not value:
             raise ValueError("question must not be blank")
         return value
 

@@ -115,6 +115,13 @@ def test_question_cap_boundary_counts_characters(client):
     assert str(cap) in over.json()["detail"]
 
 
+def test_question_cap_ignores_surrounding_whitespace(client):
+    cap = client.get("/health").json()["max_question_chars"]
+    padded = "  " + "x" * cap + "\n\n"
+    response = client.post("/generate-sql", json={"question": padded, "db_id": "concert_db"})
+    assert response.status_code == 200
+
+
 def test_rate_limit_kicks_in(client):
     payload = {"question": "How many concerts?", "db_id": "concert_db"}
     codes = [client.post("/generate-sql", json=payload).status_code for _ in range(8)]
