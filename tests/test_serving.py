@@ -33,6 +33,13 @@ def test_databases_lists_fixture(client):
     assert client.get("/databases").json() == {"databases": ["concert_db"]}
 
 
+def test_databases_skips_folders_without_a_sqlite_file(client, tiny_db):
+    (tiny_db.parent.parent / "empty_db").mkdir()
+    (tiny_db.parent.parent / "stray_db").mkdir()
+    (tiny_db.parent.parent / "stray_db" / "notes.txt").write_text("not a database")
+    assert client.get("/databases").json() == {"databases": ["concert_db"]}
+
+
 def test_schema_endpoint(client):
     response = client.get("/schema/concert_db")
     assert response.status_code == 200
@@ -163,3 +170,19 @@ def test_query_reports_unsafe_generated_sql_without_running_it(client, tiny_db):
     # The sandbox refused it, so the data is untouched.
     with sqlite3.connect(tiny_db) as conn:
         assert conn.execute("SELECT count(*) FROM concert").fetchone() == (3,)
+
+
+def test_query_flags_rows_cut_by_the_server_limit(client, monkeypatch):
+    from sqlforge.serving import app as app_module
+    from sqlforge.serving.backends import Generation
+
+    class AllConcerts:
+        def generate(self, schema, question):
+            return Generation(sql="SELECT concert_id FROM concert", completion_tokens=5)
+
+    monkeypatch.setattr(app_module, "get_backend", lambda: AllConcerts())
+    monkeypatch.setattr(app_module.cfg, "exec_row_limit", 2)
+    body = client.post("/query", json={"question": "all concerts", "db_id": "concert_db"}).json()
+    assert len(body["rows"]) == 2
+    assert body["truncated"] is True
+    assert body["execution_error"] is None
