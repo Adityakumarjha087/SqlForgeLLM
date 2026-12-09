@@ -74,7 +74,7 @@ Everything is scripted; GPU steps run on a **free Colab T4** via the thin notebo
 ```bash
 # Local setup (uv: https://docs.astral.sh/uv/)
 uv sync                                     # light core (no torch)
-uv run pytest                               # 85 tests, all offline
+uv run pytest                               # 95 tests, all offline
 uv run python scripts/download_spider.py    # 205MB official spider_data.zip
 uv run python scripts/build_dataset.py      # filters + splits -> data/processed/
 
@@ -105,7 +105,7 @@ training/       sft.py, grpo.py, rewards.py (unit-tested reward components)
 scripts/        download, build_dataset, run_eval, analyze_errors, inspect_outputs,
                 merge_adapter, benchmark_latency
 notebooks/      thin Colab wrappers (01 baseline, 02 SFT, 03 GRPO)
-tests/          85 offline tests with tiny fixtures
+tests/          95 offline tests with tiny fixtures
 docs/           decisions.md · results.md · failures.md · grpo-explained.md · assets/
 web/            Next.js + TypeScript frontend
 ```
