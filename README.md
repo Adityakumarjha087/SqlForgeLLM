@@ -107,6 +107,7 @@ web/            Next.js + TypeScript frontend
 
 ## Design docs
 
+- [WORKFLOW.md](WORKFLOW.md) — how the pieces fit: request flow, components, deployment, env vars
 - [docs/decisions.md](docs/decisions.md) — every non-obvious choice, with alternatives
 - [docs/grpo-explained.md](docs/grpo-explained.md) — GRPO vs PPO vs DPO, and the catch
 - [docs/results.md](docs/results.md) — append-only metrics log
