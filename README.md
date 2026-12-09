@@ -9,10 +9,15 @@ through an eval harness built *before* any training.
 
 **Live demo:** https://sqlforge-ecru.vercel.app (API: https://sqlforge-api.onrender.com). The free host has no GPU, so the demo runs in *demo mode*: a small rule-based translator answers the suggested questions over sample databases. The fine-tuned model runs locally or on a GPU host (see below). The free API sleeps when idle, so the first request can take ~50 s.
 
-![SQLForge web UI: the concert_singer schema browser, a question, the generated SQL and its result](docs/assets/ui.png)
-*The web UI on the mock backend (`docker compose up`, then http://localhost:3000). The
-mock always answers with a row count of the first table, so its latency and tok/s are
-meaningless; set `SQLFORGE_BACKEND` to serve the real model.*
+| Light theme | Dark theme |
+|---|---|
+| ![SQLForge in the light theme: schema browser, a join question, the generated SQL and its result rows](docs/screenshots/desktop-light.png) | ![SQLForge in the dark theme with the same question and result](docs/screenshots/desktop-dark.png) |
+
+<img src="docs/screenshots/mobile.png" alt="SQLForge on a 390px-wide phone screen" width="260">
+
+*The live demo (demo backend) at 1440x900 in both themes and on a phone. Locally,
+`docker compose up` serves the UI on http://localhost:3000 with the mock backend; set
+`SQLFORGE_BACKEND` to serve the real model.*
 
 ## Results
 
