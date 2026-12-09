@@ -4,7 +4,7 @@ export const THEME_KEY = "sqlforge-theme";
 // Runs in <head> before first paint so a saved choice never flashes the other theme.
 export const THEME_INIT_SCRIPT = `try{var t=localStorage.getItem("${THEME_KEY}");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
-export const THEME_COLORS = { light: "#faf9f5", dark: "#171716" } as const;
+export const THEME_COLORS = { light: "#ffffff", dark: "#000000" } as const;
 
 // <meta name="theme-color"> is declared per prefers-color-scheme, so it follows the OS and ignores
 // the manual toggle. For a manual choice, point every tag at that theme's colour with media "all";
