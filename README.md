@@ -7,6 +7,8 @@ Ask a question in plain English, get a SQLite query that actually runs and retur
 right rows. Every stage is measured by **execution accuracy** on the Spider dev set,
 through an eval harness built *before* any training.
 
+**Live demo:** https://sqlforge-ecru.vercel.app (API: https://sqlforge-api.onrender.com). The free host has no GPU, so the demo runs in *demo mode*: a small rule-based translator answers the suggested questions over sample databases. The fine-tuned model runs locally or on a GPU host (see below). The free API sleeps when idle, so the first request can take ~50 s.
+
 ![SQLForge web UI: the concert_singer schema browser, a question, the generated SQL and its result](docs/assets/ui.png)
 *The web UI on the mock backend (`docker compose up`, then http://localhost:3000). The
 mock always answers with a row count of the first table, so its latency and tok/s are
