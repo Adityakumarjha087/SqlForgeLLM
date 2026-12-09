@@ -836,3 +836,17 @@ td.null {
 .cancel-ask {
   padding: 8px 12px;
 }
+
+.demo-banner {
+  margin: 16px 0 0;
+  padding: 10px 14px;
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  background: rgba(96, 165, 250, 0.08);
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.demo-banner a {
+  color: inherit;
+  text-decoration: underline;
+}

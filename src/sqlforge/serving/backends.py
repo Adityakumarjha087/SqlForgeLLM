@@ -4,8 +4,10 @@
 - transformers:  works anywhere torch does (CPU/MPS/CUDA); simplest, slowest
 - ollama:        local CPU via a merged + GGUF-quantized model (see docs/decisions.md)
 - mock:          deterministic canned output for tests and frontend development
+- demo:          pattern-matched SQL for hosted demos without a GPU (not the model)
 """
 
+import re
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -34,6 +36,92 @@ class MockBackend:
                     first_table = name
                     break
         return Generation(sql=f'SELECT count(*) FROM "{first_table}"', completion_tokens=7)
+
+
+_TABLE_RE = re.compile(r"CREATE TABLE\s+\"?(\w+)\"?\s*\((.*)\)\s*;?\s*$", re.I)
+_REF_RE = re.compile(r"(\w+)\s+\w+.*?REFERENCES\s+\"?(\w+)\"?\s*\(\s*(\w+)\s*\)", re.I)
+
+
+def _norm(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+def _singular(text: str) -> str:
+    return text[:-1] if text.endswith("s") and len(text) > 3 else text
+
+
+class DemoBackend:
+    """Pattern-matched SQL for hosted demos where no GPU is available.
+
+    This is NOT the fine-tuned model. It answers the question shapes the web UI
+    suggests (count, list a column, average, join through a foreign key, plus
+    "how many <table>"), by reading the schema text. Anything else returns a
+    one-row notice so the demo never shows a wrong-looking answer.
+    """
+
+    NOTICE = "SELECT 'Demo mode: this host cannot run the model. Try one of the suggested questions.' AS notice"
+
+    def generate(self, schema: str, question: str) -> Generation:
+        tables = self._parse(schema)
+        return Generation(sql=self._answer(tables, question.strip().rstrip("?.! ")), completion_tokens=0)
+
+    @staticmethod
+    def _parse(schema: str) -> dict[str, dict]:
+        tables: dict[str, dict] = {}
+        for line in schema.splitlines():
+            m = _TABLE_RE.match(line.strip())
+            if not m:
+                continue
+            cols, refs = [], {}
+            for part in re.split(r",\s*(?![^()]*\))", m.group(2)):
+                part = part.strip()
+                if not part or part.upper().startswith(("PRIMARY KEY", "FOREIGN KEY", "UNIQUE")):
+                    continue
+                cols.append(part.split()[0].strip('"'))
+                ref = _REF_RE.match(part)
+                if ref:
+                    refs[ref.group(1)] = (ref.group(2), ref.group(3))
+            tables[m.group(1)] = {"cols": cols, "refs": refs}
+        return tables
+
+    @staticmethod
+    def _find_table(tables: dict, phrase: str) -> str | None:
+        key = _norm(phrase)
+        for name in tables:
+            if _norm(name) in (key, _singular(key)) or _singular(_norm(name)) == _singular(key):
+                return name
+        return None
+
+    @staticmethod
+    def _find_col(table: dict, phrase: str) -> str | None:
+        key = _norm(phrase)
+        return next((c for c in table["cols"] if _norm(c) == key), None)
+
+    def _answer(self, tables: dict, q: str) -> str:
+        m = re.fullmatch(r"how many rows (?:are )?in (?:the )?(.+?) table", q, re.I)
+        if m and (t := self._find_table(tables, m.group(1))):
+            return f'SELECT count(*) FROM "{t}"'
+        m = re.fullmatch(r"how many (.+?)(?: are there| do we have| exist| in total)?", q, re.I)
+        if m and (t := self._find_table(tables, m.group(1))):
+            return f'SELECT count(*) FROM "{t}"'
+        m = re.fullmatch(r"list (?:every|all|each) (.+?) in (?:the )?(.+?) table", q, re.I)
+        if m and (t := self._find_table(tables, m.group(2))) and (c := self._find_col(tables[t], m.group(1))):
+            return f'SELECT "{c}" FROM "{t}"'
+        m = re.fullmatch(r"(?:list|show) (?:all|every) (?:the )?(.+)", q, re.I)
+        if m and (t := self._find_table(tables, m.group(1))):
+            return f'SELECT * FROM "{t}"'
+        m = re.fullmatch(r"what is the (?:average|mean) (.+?) in (?:the )?(.+?) table", q, re.I)
+        if m and (t := self._find_table(tables, m.group(2))) and (c := self._find_col(tables[t], m.group(1))):
+            return f'SELECT avg("{c}") FROM "{t}"'
+        m = re.fullmatch(r"show (?:the )?(.+?) for each row of (.+)", q, re.I)
+        if m and (t := self._find_table(tables, m.group(2))) and (r := self._find_table(tables, m.group(1))):
+            for col, (ref_table, ref_col) in tables[t]["refs"].items():
+                if ref_table == r:
+                    return (
+                        f'SELECT "{t}".*, "{r}".* FROM "{t}" '
+                        f'JOIN "{r}" ON "{t}"."{col}" = "{r}"."{ref_col}"'
+                    )
+        return self.NOTICE
 
 
 class TransformersBackend:
@@ -114,6 +202,8 @@ class OllamaBackend:
 def make_backend(cfg) -> ModelBackend:
     if cfg.backend == "mock":
         return MockBackend()
+    if cfg.backend == "demo":
+        return DemoBackend()
     if cfg.backend == "transformers":
         return TransformersBackend(cfg.model_id, cfg.adapter, cfg.max_new_tokens)
     if cfg.backend == "vllm":

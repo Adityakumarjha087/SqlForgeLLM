@@ -10,6 +10,6 @@ services:
       - key: PYTHON_VERSION
         value: 3.11.9
       - key: SQLFORGE_BACKEND
-        value: mock
+        value: demo
       - key: SQLFORGE_DB_ROOT
         value: data/demo/database

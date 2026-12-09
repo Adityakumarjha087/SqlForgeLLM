@@ -186,3 +186,25 @@ def test_query_flags_rows_cut_by_the_server_limit(client, monkeypatch):
     assert len(body["rows"]) == 2
     assert body["truncated"] is True
     assert body["execution_error"] is None
+
+
+def test_demo_backend_answers_suggested_question_shapes():
+    from sqlforge.serving.backends import DemoBackend
+
+    schema = (
+        "CREATE TABLE concert ( concert_id INTEGER PRIMARY KEY, concert_name TEXT, "
+        "stadium_id INTEGER REFERENCES stadium(stadium_id), year INTEGER );\n"
+        "CREATE TABLE stadium ( stadium_id INTEGER PRIMARY KEY, name TEXT, capacity INTEGER );"
+    )
+    demo = DemoBackend()
+    cases = {
+        "How many rows are in the concert table?": 'SELECT count(*) FROM "concert"',
+        "How many stadiums are there?": 'SELECT count(*) FROM "stadium"',
+        "List every concert name in the concert table.": 'SELECT "concert_name" FROM "concert"',
+        "What is the average capacity in the stadium table?": 'SELECT avg("capacity") FROM "stadium"',
+    }
+    for question, sql in cases.items():
+        assert demo.generate(schema, question).sql == sql
+    join = demo.generate(schema, "Show the stadium for each row of concert.").sql
+    assert 'JOIN "stadium" ON "concert"."stadium_id" = "stadium"."stadium_id"' in join
+    assert "Demo mode" in demo.generate(schema, "Who won the cup?").sql

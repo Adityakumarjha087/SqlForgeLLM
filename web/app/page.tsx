@@ -35,7 +35,9 @@ type ApiStatus = { state: "checking" } | { state: "online"; backend: string } | 
 function StatusPill({ status }: { status: ApiStatus }) {
   const label =
     status.state === "online"
-      ? `API online · ${status.backend} backend`
+      ? status.backend === "demo" || status.backend === "mock"
+        ? "API online · demo mode"
+        : `API online · ${status.backend} backend`
       : status.state === "offline"
         ? "API unreachable"
         : "Connecting…";
@@ -81,7 +83,7 @@ export default function Home() {
   const [shortcut, setShortcut] = useState("Ctrl ↵");
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   // The mock backend returns a canned query, so its tok/s figure says nothing about a real model.
-  const showThroughput = !(status.state === "online" && status.backend === "mock");
+  const showThroughput = !(status.state === "online" && (status.backend === "mock" || status.backend === "demo"));
   const [maxQuestionChars, setMaxQuestionChars] = useState(DEFAULT_MAX_QUESTION_CHARS);
 
   const loadDatabases = useCallback(() => {
@@ -260,6 +262,18 @@ export default function Home() {
           <ThemeToggle />
         </div>
       </header>
+
+      {status.state === "online" && (status.backend === "demo" || status.backend === "mock") && (
+        <div className="demo-banner" role="note">
+          <strong>Demo mode.</strong> This free host can&apos;t run the fine-tuned 1.5B model, so a small
+          rule-based translator answers the suggested questions below against real sample databases. The
+          model, training code and eval results are in the{" "}
+          <a href="https://github.com/Adityakumarjha087/SqlForgeLLM" target="_blank" rel="noreferrer">
+            GitHub repo
+          </a>
+          .
+        </div>
+      )}
 
       <div className="layout">
         <aside className="panel sidebar">
