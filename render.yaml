@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: sqlforge-api
+    runtime: python
+    plan: free
+    healthCheckPath: /health
+    buildCommand: pip install uv && uv sync --frozen --no-dev
+    startCommand: uv run uvicorn sqlforge.serving.app:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: SQLFORGE_BACKEND
+        value: mock
+      - key: SQLFORGE_DB_ROOT
+        value: data/demo/database

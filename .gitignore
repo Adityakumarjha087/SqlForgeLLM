@@ -3,6 +3,8 @@
 data/**
 !data/**/
 !data/**/.gitkeep
+# Tiny demo databases for the hosted demo (built by scripts/make_demo_db.py)
+!data/demo/database/**/*.sqlite
 outputs/
 *.gguf
 *.safetensors
