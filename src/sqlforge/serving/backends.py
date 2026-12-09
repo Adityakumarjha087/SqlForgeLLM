@@ -59,11 +59,16 @@ class DemoBackend:
     one-row notice so the demo never shows a wrong-looking answer.
     """
 
-    NOTICE = "SELECT 'Demo mode: this host cannot run the model. Try one of the suggested questions.' AS notice"
+    NOTICE = (
+        "SELECT 'Demo mode: this host cannot run the model. "
+        "Try one of the suggested questions.' AS notice"
+    )
 
     def generate(self, schema: str, question: str) -> Generation:
         tables = self._parse(schema)
-        return Generation(sql=self._answer(tables, question.strip().rstrip("?.! ")), completion_tokens=0)
+        return Generation(
+            sql=self._answer(tables, question.strip().rstrip("?.! ")), completion_tokens=0
+        )
 
     @staticmethod
     def _parse(schema: str) -> dict[str, dict]:
@@ -105,16 +110,28 @@ class DemoBackend:
         if m and (t := self._find_table(tables, m.group(1))):
             return f'SELECT count(*) FROM "{t}"'
         m = re.fullmatch(r"list (?:every|all|each) (.+?) in (?:the )?(.+?) table", q, re.I)
-        if m and (t := self._find_table(tables, m.group(2))) and (c := self._find_col(tables[t], m.group(1))):
+        if (
+            m
+            and (t := self._find_table(tables, m.group(2)))
+            and (c := self._find_col(tables[t], m.group(1)))
+        ):
             return f'SELECT "{c}" FROM "{t}"'
         m = re.fullmatch(r"(?:list|show) (?:all|every) (?:the )?(.+)", q, re.I)
         if m and (t := self._find_table(tables, m.group(1))):
             return f'SELECT * FROM "{t}"'
         m = re.fullmatch(r"what is the (?:average|mean) (.+?) in (?:the )?(.+?) table", q, re.I)
-        if m and (t := self._find_table(tables, m.group(2))) and (c := self._find_col(tables[t], m.group(1))):
+        if (
+            m
+            and (t := self._find_table(tables, m.group(2)))
+            and (c := self._find_col(tables[t], m.group(1)))
+        ):
             return f'SELECT avg("{c}") FROM "{t}"'
         m = re.fullmatch(r"show (?:the )?(.+?) for each row of (.+)", q, re.I)
-        if m and (t := self._find_table(tables, m.group(2))) and (r := self._find_table(tables, m.group(1))):
+        if (
+            m
+            and (t := self._find_table(tables, m.group(2)))
+            and (r := self._find_table(tables, m.group(1)))
+        ):
             for col, (ref_table, ref_col) in tables[t]["refs"].items():
                 if ref_table == r:
                     return (

@@ -201,7 +201,9 @@ def test_demo_backend_answers_suggested_question_shapes():
         "How many rows are in the concert table?": 'SELECT count(*) FROM "concert"',
         "How many stadiums are there?": 'SELECT count(*) FROM "stadium"',
         "List every concert name in the concert table.": 'SELECT "concert_name" FROM "concert"',
-        "What is the average capacity in the stadium table?": 'SELECT avg("capacity") FROM "stadium"',
+        "What is the average capacity in the stadium table?": (
+            'SELECT avg("capacity") FROM "stadium"'
+        ),
     }
     for question, sql in cases.items():
         assert demo.generate(schema, question).sql == sql
