@@ -21,16 +21,15 @@ through an eval harness built *before* any training.
 
 ## Results
 
-| Model | Execution accuracy | Exact match |
-|---|---|---|
-| Qwen2.5-Coder-1.5B-Instruct (base) | _run notebook 01_ | – |
-| + SFT (QLoRA, 2 epochs) | _run notebook 02_ | – |
-| + GRPO (execution rewards) | _run notebook 03_ | – |
+| Model | Execution accuracy | Exact match | Status |
+|---|---|---|---|
+| Qwen2.5-Coder-1.5B-Instruct (base) | **70.0%** (smoke test, 20 dev examples) | 60.0% | ✅ Eval harness verified end to end |
+| + SFT (QLoRA, 2 epochs) | — | — | ⏳ Pending: Colab GPU run ([notebook 02](notebooks/02_sft.ipynb)) |
+| + GRPO (execution rewards) | — | — | ⏳ Pending: Colab GPU run ([notebook 03](notebooks/03_grpo.ipynb)) |
 
-> Full table, per-category breakdowns and charts land in
-> [docs/results.md](docs/results.md) as the Colab runs complete. Local smoke test
-> (first 20 dev examples, MPS): base model 70% execution accuracy — the harness is
-> verified end to end; full-set numbers will be lower.
+> The baseline is a local smoke test on the first 20 Spider dev examples; full-set
+> (1,034 examples) numbers will be lower. Full results, per-category breakdowns and
+> charts are logged in [docs/results.md](docs/results.md) as each run completes.
 
 ![overall](docs/assets/overall_accuracy.png)
 ![by category](docs/assets/accuracy_by_category.png)
